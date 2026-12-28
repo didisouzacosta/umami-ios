@@ -134,7 +134,11 @@ struct UmamiClientPrivacyTests {
             await http.open()
             await client.flush()
 
+            let body = try #require(await http.requests.last?.httpBody)
+            let sent = try JSONDecoder().decode([CollectionRequest].self, from: body)
+
             #expect(await http.requests.count == 2)
+            #expect(sent.map(\.payload.name) == ["after"])
             #expect(try stage.queueStore.load().isEmpty)
         }
     }

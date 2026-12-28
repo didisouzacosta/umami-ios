@@ -72,7 +72,7 @@ Todas as chamadas voltam na hora e nunca dão erro. Um problema aparece no log d
 |---|---|---|
 | `isEnabled` | `true` | Se coleta desde o início. Passe aqui a escolha que o app guardou. |
 | `collectsLocation` | `false` | Com `true`, o servidor grava país, estado e cidade pelo IP. |
-| `hostname` | bundle id | Aparece como host no Umami. Fica vazio se o Umami não aceitar o nome, como um que termina só em números (`com.empresa.360`). |
+| `hostname` | bundle id | Aparece como host no Umami. Se ele não aceitar o nome, como um que termina só em números (`com.empresa.360`), aparece `localhost`. |
 | `tag` | versão do app | Aparece como tag no Umami. |
 | `appName` | nome do app | Aparece como navegador no Umami. |
 | `flushInterval` | 30 s | Quanto um evento espera por outros antes do envio. |
@@ -104,6 +104,9 @@ previews.
   tamanho da tela, idioma, nome, versão e bundle id do app, e o código aleatório da instalação.
 - **Desligar:** `Umami.setEnabled(false)` cancela o envio, apaga a fila e esquece o código da pessoa. Quem guarda a
   escolha é o app, que a passa em `isEnabled` na próxima abertura.
+- **Se o sistema abre o seu app em segundo plano:** com o iPhone reiniciado e ainda bloqueado, o app não consegue ler a
+  escolha guardada, e o exemplo acima ligaria a coleta de quem a desligou. Nesse caso, só chame `Umami.start` quando
+  `UIApplication.shared.isProtectedDataAvailable` for verdadeiro.
 - **Trocar de pessoa:** `Umami.reset()` faz os próximos eventos contarem como outra pessoa.
 - **É com você:** nunca ponha e-mail, nome, texto escrito pela pessoa ou identificadores em `track` e `trackScreen`.
 
@@ -111,7 +114,7 @@ previews.
 
 | Item | O que fazer |
 |---|---|
-| Manifesto de privacidade | Nada: o do pacote entra sozinho. Ele declara interação com o produto e um identificador (o código da instalação), não ligados à identidade, sem rastreamento, para análise, e o uso de `UserDefaults` (`CA92.1`). |
+| Manifesto de privacidade | Nada: o do pacote entra sozinho. Ele declara interação com o produto e um identificador (o código da instalação), não ligados à identidade, sem rastreamento, para análise, e o uso de `UserDefaults` (`CA92.1`). Com `collectsLocation`, declare a localização aproximada no manifesto do seu app. |
 | Ficha de privacidade | Marque **Product Interaction** e **Device ID** (o código da instalação), finalidade **Analytics**, *não ligados ao usuário*. Com `collectsLocation`, marque também **Coarse Location**. |
 | App Tracking Transparency | Não se aplica. |
 | Permissões | Nenhuma. Num app de Mac com sandbox, ligue `com.apple.security.network.client`. |
@@ -121,7 +124,8 @@ previews.
 - **Quando envia:** a cada 30 s se houver eventos, com 20 eventos na fila, ao abrir o app, ao ir para o segundo plano
   ou voltar dele, e quando a rede volta. No Mac, também ao fechar o app, por até 2 s.
 - **Sem rede ou com o servidor fora do ar:** espera 30 s, depois 60 s e assim por diante, até 1 hora. Se o servidor
-  pedir um prazo (`Retry-After`), o pacote respeita, mesmo que a rede caia e volte.
+  pedir um prazo (`Retry-After`), o pacote respeita, mesmo que a rede caia e volte. A
+  espera fica só na memória: reabrir o app tenta de novo.
 - **Limites:** 100 eventos e 7 dias. Passou disso, o mais antigo sai.
 - **O que é descartado antes disso:** o que o servidor recusa (resposta 4xx, inclusive o bloqueio de um firewall, menos
   408, 425 e 429) e o evento que ele não consegue gravar em 5 envios nos quais gravou outros. Se ele não grava nenhum, a
