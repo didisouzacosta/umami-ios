@@ -58,7 +58,7 @@
 ## Validação
 
 - Validações concluídas: veja o [guia](PROJECT_GUIDE.md#testes-e-validação).
-- Validações pendentes: conferir no painel que nenhuma localização foi gravada e uso num iPhone de verdade.
+- Validações pendentes: uso num iPhone de verdade.
 - Condições de hardware, conta ou serviço: o teste contra um servidor precisa de um Website ID.
 
 ## Mapa de fontes

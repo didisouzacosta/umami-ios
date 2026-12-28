@@ -111,8 +111,8 @@ validação em dispositivo físico e de serviços externos.
 - Dispositivo físico: fica com o dono.
 - Serviços live: um Umami com um site só para testes; nunca o site da loja.
 - Validações concluídas (0.1.0, 2026-12-28): suíte completa no simulador de iPhone, checagem para extensões nos SDKs de iOS e macOS, lint.
-- Validações contra um Umami 3.5.1 de verdade (2026-12-28, do simulador): tela e evento gravados, filtro de robôs passou, site inexistente recusado, lote de 50 gravado em 6,6 s (o cliente desiste em 30 s). Com o mesmo id e IPs diferentes (IPv4 e IPv6), o servidor devolveu a mesma sessão.
-- Validações ainda não executadas: conferir no painel que nenhuma localização foi gravada; uso num app em iPhone físico.
+- Validações contra um Umami 3.5.1 de verdade (2026-12-28, do simulador): tela e evento gravados, filtro de robôs passou, site inexistente recusado, lote de 50 gravado em 6,6 s (o cliente desiste em 30 s). Com o mesmo id e IPs diferentes (IPv4 e IPv6), o servidor devolveu a mesma sessão. No painel, país, estado e cidade ficaram vazios (conferido pelo dono).
+- Validações ainda não executadas: uso num app em iPhone físico.
 
 ## Entrega
 
