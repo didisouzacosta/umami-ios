@@ -31,7 +31,8 @@ struct Transport: Sendable {
 
     // MARK: - Methods
 
-    /// Network failures become `.retryLater` and are never thrown; what is thrown is cancellation or a batch that cannot
+    /// Network failures become `.retryLater` and are never thrown; what is thrown is cancellation or a batch that
+    /// cannot
     /// be encoded.
     func send(_ payloads: [CollectionPayload]) async throws -> TransportResult {
         let request = try requests.request(for: payloads)
@@ -57,13 +58,13 @@ struct Transport: Sendable {
             .map { min($0, Self.maxDelay) }
 
         switch response.statusCode {
-        case 200 ..< 300:
+        case 200..<300:
             return outcome(in: response.body, count: count)
 
         case 429:
             return .rateLimited(retryAfter: retryAfter ?? Self.defaultRateLimitDelay)
 
-        case 400 ..< 500 where !Self.temporaryClientErrors.contains(response.statusCode):
+        case 400..<500 where !Self.temporaryClientErrors.contains(response.statusCode):
             return .rejected(statusCode: response.statusCode)
 
         default:
@@ -80,7 +81,7 @@ struct Transport: Sendable {
         var outcome = BatchOutcome()
 
         for detail in response.details ?? [] {
-            guard let index = detail.index, (0 ..< count).contains(index) else {
+            guard let index = detail.index, (0..<count).contains(index) else {
                 continue
             }
 

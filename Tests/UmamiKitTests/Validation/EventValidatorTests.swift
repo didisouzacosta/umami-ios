@@ -90,7 +90,7 @@ struct EventValidatorTests {
 
     @Test("refuses more than 50 properties, so a request stays small")
     func tooManyProperties() {
-        let values = Dictionary(uniqueKeysWithValues: (0 ..< 51).map { ("k\($0)", EventValue.int($0)) })
+        let values = Dictionary(uniqueKeysWithValues: (0..<51).map { ("k\($0)", EventValue.int($0)) })
 
         #expect(throws: ValidationError.tooManyProperties) {
             try EventValidator.data(EventData(values))
@@ -101,7 +101,13 @@ struct EventValidatorTests {
 
     @Test(
         "a path always starts with one slash, so it is never read as another site",
-        arguments: [("/home", "/home"), ("home", "/home"), ("//evil.com/x", "/evil.com/x"), (" /a b ", "/a b"), ("/", "/")]
+        arguments: [
+            ("/home", "/home"),
+            ("home", "/home"),
+            ("//evil.com/x", "/evil.com/x"),
+            (" /a b ", "/a b"),
+            ("/", "/")
+        ]
     )
     func paths(_ path: String, _ expected: String) throws {
         #expect(try EventValidator.path(path) == expected)
@@ -112,7 +118,10 @@ struct EventValidatorTests {
         #expect(try EventValidator.path("https://example.com/a") == "/https://example.com/a")
     }
 
-    @Test("refuses an empty path and one longer than the column", arguments: ["", " ", "/" + String(repeating: "a", count: 500)])
+    @Test(
+        "refuses an empty path and one longer than the column",
+        arguments: ["", " ", "/" + String(repeating: "a", count: 500)]
+    )
     func invalidPaths(_ path: String) {
         #expect(throws: ValidationError.invalidPath) {
             try EventValidator.path(path)

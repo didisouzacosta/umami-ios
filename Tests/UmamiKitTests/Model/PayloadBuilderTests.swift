@@ -39,7 +39,7 @@ struct PayloadBuilderTests {
 
     @Test("sends the neutral address, so the server stores no location")
     func neutralAddress() throws {
-        #expect(try Samples.payload().ip == "192.0.2.1")
+        #expect(try Samples.payload().address == "192.0.2.1")
     }
 
     @Test("sends no address when the app chose to collect the location")
@@ -51,7 +51,7 @@ struct PayloadBuilderTests {
         let payload = try Samples.builder(options)
             .event(name: "open", data: [:], at: Samples.date, installationID: Samples.installationID)
 
-        #expect(payload.ip == nil)
+        #expect(payload.address == nil)
     }
 
     // MARK: - Options
@@ -111,7 +111,7 @@ struct PayloadBuilderTests {
             .event(name: "open", data: [:], at: Samples.date, installationID: Samples.installationID)
 
         #expect(payload.browser?.count == 20)
-        #expect(payload.os?.count == 20)
+        #expect(payload.operatingSystem?.count == 20)
         #expect(payload.tag?.count == 50)
         #expect(payload.screen?.count == 11)
         #expect(payload.language?.count == 35)

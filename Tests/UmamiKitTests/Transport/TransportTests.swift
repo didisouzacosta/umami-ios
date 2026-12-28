@@ -81,7 +81,10 @@ struct TransportTests {
 
     // MARK: - Cancellation
 
-    @Test("cancellation is thrown, not treated as a failure", arguments: [FakeHTTPClient.Reply.cancelled, .failure(.cancelled)])
+    @Test(
+        "cancellation is thrown, not treated as a failure",
+        arguments: [FakeHTTPClient.Reply.cancelled, .failure(.cancelled)]
+    )
     func cancellation(_ reply: FakeHTTPClient.Reply) async {
         await #expect(throws: CancellationError.self) {
             try await send(reply, count: 1)

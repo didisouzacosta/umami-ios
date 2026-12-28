@@ -74,9 +74,9 @@ struct PayloadBuilder: Sendable {
             tag: tag,
             timestamp: Int(date.timeIntervalSince1970),
             id: installationID,
-            ip: address,
+            address: address,
             browser: appName,
-            os: EventValidator.label(context.operatingSystem, limit: FieldLimit.operatingSystem),
+            operatingSystem: EventValidator.label(context.operatingSystem, limit: FieldLimit.operatingSystem),
             device: context.device,
             screen: EventValidator.label(context.screen, limit: FieldLimit.screen),
             language: EventValidator.label(context.language, limit: FieldLimit.language)

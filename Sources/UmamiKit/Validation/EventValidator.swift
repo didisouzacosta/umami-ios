@@ -85,7 +85,10 @@ enum EventValidator {
 
     /// `nil` when the server would refuse it.
     static func tag(_ tag: String?) -> String? {
-        guard let tag = label(tag, limit: FieldLimit.tag), let first = tag.first, !formulaTriggers.contains(first) else {
+        guard
+            let tag = label(tag, limit: FieldLimit.tag), let first = tag.first,
+            !formulaTriggers.contains(first)
+        else {
             return nil
         }
 

@@ -35,6 +35,9 @@ struct URLSessionHTTPClient: HTTPClient {
 // MARK: - Configuration
 
 extension URLSessionConfiguration {
+
+    // MARK: - Type Properties
+
     /// Ephemeral session without cookies, cache or credentials and with short timeouts: the package must never hold the
     /// app's network.
     static var umami: URLSessionConfiguration {

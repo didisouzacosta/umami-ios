@@ -17,6 +17,7 @@ struct Endpoint: Hashable, Sendable {
     init(host: URL) throws {
         guard
             var components = URLComponents(url: host, resolvingAgainstBaseURL: true),
+
             let scheme = components.scheme?.lowercased(),
             let name = components.host?.lowercased(),
             !name.isEmpty,

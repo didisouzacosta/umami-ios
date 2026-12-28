@@ -35,17 +35,27 @@ struct CollectionPayload: Codable, Hashable, Sendable {
     let id: String
 
     /// Neutral address that makes the server skip the location, or `nil` to let it use the real one.
-    let ip: String?
+    let address: String?
 
     // MARK: - Device
 
     let browser: String?
 
-    let os: String?
+    let operatingSystem: String?
 
     let device: String
 
     let screen: String?
 
     let language: String?
+
+    // MARK: - Types
+
+    private enum CodingKeys: String, CodingKey {
+        case website, hostname, name, url, title, data, tag, timestamp, id
+        case address = "ip"
+        case browser
+        case operatingSystem = "os"
+        case device, screen, language
+    }
 }

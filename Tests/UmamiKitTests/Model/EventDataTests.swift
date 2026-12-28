@@ -5,6 +5,14 @@ import Testing
 @Suite("Event data")
 struct EventDataTests {
 
+    // MARK: - Helpers
+
+    private var encoder: JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return encoder
+    }
+
     // MARK: - Encoding
 
     @Test("literals keep their types in the JSON")
@@ -40,13 +48,5 @@ struct EventDataTests {
         let data = EventData(dictionaryLiteral: ("plan", "free"), ("plan", "pro"))
 
         #expect(data == ["plan": "pro"])
-    }
-
-    // MARK: - Helpers
-
-    private var encoder: JSONEncoder {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
-        return encoder
     }
 }

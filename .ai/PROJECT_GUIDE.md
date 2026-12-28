@@ -17,12 +17,12 @@ escopo explícito.
 
 ## Baseline efetiva
 
-- Plataforma e versão mínima:
-- Projeto/workspace:
-- Schemes ou targets:
-- Linguagem e versão:
-- Dependências permitidas:
-- Requisitos de hardware:
+- Plataforma e versão mínima: iOS 15 e macOS 12.
+- Projeto/workspace: `Package.swift` (Swift Package Manager).
+- Schemes ou targets: `UmamiKit` e `UmamiKitTests`; o scheme é `UmamiKit`.
+- Linguagem e versão: Swift 6, com `swiftLanguageModes: [.v6]`.
+- Dependências permitidas: nenhuma.
+- Requisitos de hardware: nenhum.
 
 ## Coordenação dos subagentes
 
@@ -39,32 +39,33 @@ Correções voltam ao Developer e passam por re-revisão até não restarem
 apontamentos `BLOCKING`. A base não fixa agentes, nomes nem modelos; registre
 aqui somente preferências ou exceções do projeto.
 
-- Nível mínimo por área ou tipo de tarefa:
+- Nível mínimo por área ou tipo de tarefa: 2 para `Storage/`, `Platform/`, `Transport/` e o formato em `Model/`.
 
 ## Arquitetura
 
 Descreva os módulos, fronteiras de responsabilidade, composição de
 dependências, navegação, persistência e integrações externas.
 
-- Entrada e composição:
-- Domínio:
-- Features:
-- Infraestrutura:
-- Componentes compartilhados:
-- Testes:
+- Entrada e composição: `Umami` chama `UmamiHub.live()`, que monta rede, disco e contexto do aparelho.
+- Domínio: `Model/` (formato do Umami), `Validation/` (limites do servidor) e `Delivery/` (quando enviar).
+- Features: `UmamiClient` coleta, guarda e envia; `CommandLoop` trata as chamadas, antes e depois do `start`.
+- Infraestrutura: `Network/` e `Transport/` (HTTP e resposta), `Storage/` (fila e id), `Platform/` (rede e ciclo de vida).
+- Componentes compartilhados: nenhum.
+- Testes: `Tests/UmamiKitTests/`, com as mesmas pastas do código, os dublês em `Support/` e o formato em `Fixtures/batch.json`.
 
 ## Estado, concorrência e efeitos
 
-- Fonte de verdade de cada estado:
-- Isolamento de atores e tarefas:
-- Cancelamento e invalidação de resultados obsoletos:
-- Limites de memória e trabalho pendente:
-- Permissões, rede, arquivos e outros efeitos:
+- Fonte de verdade de cada estado: o ator `UmamiClient` é o único dono da fila, do id e da espera entre envios.
+- Isolamento de atores e tarefas: a API pública é síncrona e põe comandos num `AsyncStream`, tratados em ordem por uma tarefa. Só `DeviceContextProvider` e o tempo de segundo plano usam o `MainActor`.
+- Cancelamento e invalidação de resultados obsoletos: desligar cancela o envio; depois de cada resposta, uma tarefa cancelada não toca mais na fila. `Work.id` impede que uma tarefa antiga limpe a nova.
+- Limites de memória e trabalho pendente: fila de 100 eventos (até 1000), 7 dias, 5 tentativas por evento que o servidor não gravou, 50 eventos por lote, um envio por vez.
+- Permissões, rede, arquivos e outros efeitos: rede só para o endereço do `start`; um arquivo em Application Support; uma chave em `UserDefaults`. Nenhuma permissão.
 
 ## Regras de implementação
 
 - Injete serviços e protocolos nas fronteiras de comportamento.
 - Use dublês nos testes e nas previews.
+- Use sempre `async`; nada de `completionHandler`. Onde o sistema só oferece bloco, isole em um tipo de `Platform/`.
 - Preserve cancelamento, isolamento e tratamento de erros.
 - Não adicione dependências sem aprovação explícita.
 - Mantenha segredos fora do repositório.
@@ -85,7 +86,7 @@ dependências, navegação, persistência e integrações externas.
 - Formate desde a criação: `scripts/lint-swift.sh --fix`; rascunhe MARKs ausentes com `scripts/lint-swift.sh --add-marks` e revise os nomes.
 - Ferramentas: `scripts/lint-swift.sh` baixa sozinho as versões fixas (com SHA-256 conferido) para o cache por usuário `~/Library/Caches/swift-quality-tools` quando não as encontra no `PATH` ou no Homebrew; `scripts/install-swift-tools.sh` faz o mesmo antecipadamente (CI, Xcode Cloud, trabalho offline).
 - Fase de build do Xcode (target sem sandbox de scripts): `scripts/lint-swift.sh --format-only`.
-- Exceções locais justificadas:
+- Exceções locais justificadas: `RedirectRefusal` desliga `async_without_await` em uma linha, porque o protocolo exige `async`; sem ele o sistema segue o redirecionamento.
 
 ## Previews SwiftUI
 
@@ -105,18 +106,18 @@ dependências, navegação, persistência e integrações externas.
 Registre comandos e resultados reais. Separe compilação e Simulator de
 validação em dispositivo físico e de serviços externos.
 
-- Testes unitários:
-- Testes de integração:
-- Build:
-- Simulator:
-- Dispositivo físico:
-- Serviços live:
-- Validações ainda não executadas:
+- Testes unitários: `xcodebuild test -scheme UmamiKit -destination 'platform=iOS Simulator,name=iPhone 17e'`.
+- Testes de integração: `LiveServerTests`, com `TEST_RUNNER_UMAMI_HOST` e `TEST_RUNNER_UMAMI_WEBSITE_ID` (veja o README).
+- Build: o próprio `xcodebuild test`. Para extensões, confira com `swiftc -typecheck -application-extension` nos SDKs de iOS e macOS.
+- Simulator: iPhone. Os testes não rodam no Mac (regra do dono, 2026-12-28).
+- Dispositivo físico: fica com o dono.
+- Serviços live: um Umami com um site só para testes; nunca o site da loja.
+- Validações ainda não executadas: envio contra um Umami de verdade; uso num app em iPhone físico.
 
 ## Entrega
 
-- Checklist de aceitação:
-- Arquivos de documentação a atualizar:
-- Artefatos temporários a limpar:
-- Estado de commit esperado:
-- Riscos conhecidos:
+- Checklist de aceitação: lint limpo, testes no simulador, checagem para extensões, revisão de código e de segurança.
+- Arquivos de documentação a atualizar: `README.md`, `CHANGELOG.md`, este guia e o brief.
+- Artefatos temporários a limpar: DerivedData próprio e logs dos testes.
+- Estado de commit esperado: árvore limpa em `main`, com a tag da versão.
+- Riscos conhecidos: uma versão nova do Umami pode mudar o filtro de robôs, o uso do campo `ip` ou o cálculo da sessão.
