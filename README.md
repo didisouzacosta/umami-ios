@@ -16,7 +16,7 @@ Eventos do seu app iOS ou macOS num [Umami](https://umami.is) próprio. Só Swif
 |---|---|
 | Plataforma | iOS 15 ou superior; macOS 12 ou superior |
 | Swift | 6.0 ou superior (Xcode 16 ou mais novo). O seu app pode continuar no modo Swift 5. |
-| Servidor | Umami 3, com a rota `/api/batch`. Feito a partir do código da 3.5.1; o envio a um servidor real ainda não foi testado. |
+| Servidor | Umami 3, com a rota `/api/batch`. Testado com a 3.5.1. |
 | Dependências | Nenhuma |
 
 ## 1. Pegue o Website ID

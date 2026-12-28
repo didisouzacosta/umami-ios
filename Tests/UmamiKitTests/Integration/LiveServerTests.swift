@@ -34,6 +34,25 @@ struct LiveServerTests {
         #expect(result == .answered(BatchOutcome()))
     }
 
+    /// The server handles a batch one event at a time. If it took longer than the client waits, the batch would be sent
+    /// again and counted twice.
+    @Test("the server stores the largest batch before the client gives up")
+    func fullBatch() async throws {
+        let configuration = try makeConfiguration()
+        let transport = Transport(endpoint: configuration.endpoint, client: URLSessionHTTPClient())
+        let builder = PayloadBuilder(
+            websiteID: configuration.websiteID,
+            options: configuration.options,
+            context: Samples.context
+        )
+        let id = UUID().uuidString.lowercased()
+        let payloads = try (1...UmamiClient.batchSize).map { number in
+            try builder.event(name: "umamikit_batch", data: ["number": .int(number)], at: Date(), installationID: id)
+        }
+
+        #expect(try await transport.send(payloads) == .answered(BatchOutcome()))
+    }
+
     @Test("a site that does not exist is refused, not repeated")
     func unknownSite() async throws {
         let configuration = try makeConfiguration()
