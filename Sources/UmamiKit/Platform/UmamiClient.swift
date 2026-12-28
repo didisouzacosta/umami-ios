@@ -39,7 +39,8 @@ actor UmamiClient {
 
     private var queue: EventQueue
 
-    /// Created with the first event, not before.
+    /// Read, or created, with the first event. Not at the start: the system can open the app before the first unlock,
+    /// when the saved id cannot be read yet, and a new one would replace it.
     private var installationID: String?
 
     private var delivery = DeliveryState()
@@ -77,9 +78,7 @@ actor UmamiClient {
             queueStore.removeAll()
         }
 
-        if options.isEnabled {
-            installationID = installationIDs.load()
-        } else {
+        if !options.isEnabled {
             installationIDs.remove()
         }
     }
@@ -161,7 +160,8 @@ actor UmamiClient {
             return
         }
 
-        let id = installationID ?? UUID().uuidString.lowercased()
+        let savedID = installationID ?? installationIDs.load()
+        let id = savedID ?? UUID().uuidString.lowercased()
 
         do {
             try queue.append(makePayload(id))
@@ -170,8 +170,9 @@ actor UmamiClient {
             return
         }
 
-        if installationID == nil {
-            installationID = id
+        installationID = id
+
+        if savedID == nil {
             installationIDs.save(id)
         }
 
@@ -234,7 +235,9 @@ actor UmamiClient {
             save()
 
         case .rateLimited, .retryLater:
-            return
+            let wait = Int(delivery.nextAttempt?.timeIntervalSince(now()) ?? 0)
+
+            Log.sdk.notice("\(batch.count) event(s) were not sent; the next attempt is in \(wait) s.")
         }
     }
 

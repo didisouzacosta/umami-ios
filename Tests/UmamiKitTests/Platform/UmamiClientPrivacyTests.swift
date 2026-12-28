@@ -38,6 +38,21 @@ struct UmamiClientPrivacyTests {
         }
     }
 
+    @Test("an id that could not be read at the start, before the first unlock, is not replaced by a new one")
+    func lateID() async throws {
+        try await ClientStage.run { stage in
+            let http = FakeHTTPClient()
+            let client = try stage.launch(http)
+
+            stage.ids.save(Samples.installationID)
+            await stage.track("open", on: client)
+            await client.flush()
+
+            #expect(try await http.sentPayloads.map(\.id) == [Samples.installationID])
+            #expect(stage.ids.load() == Samples.installationID)
+        }
+    }
+
     @Test("a reset starts another id and leaves the waiting events with the old one")
     func reset() async throws {
         try await ClientStage.run { stage in

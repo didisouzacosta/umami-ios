@@ -45,6 +45,7 @@ struct Transport: Sendable {
         } catch is CancellationError {
             throw CancellationError()
         } catch {
+            Log.sdk.notice("The server could not be reached: \(error.localizedDescription, privacy: .public)")
             return .retryLater(after: nil)
         }
 
@@ -62,12 +63,18 @@ struct Transport: Sendable {
             return outcome(in: response.body, count: count)
 
         case 429:
+            Log.sdk.notice("The server asked for fewer requests (429).")
             return .rateLimited(retryAfter: retryAfter ?? Self.defaultRateLimitDelay)
 
         case 400..<500 where !Self.temporaryClientErrors.contains(response.statusCode):
             return .rejected(statusCode: response.statusCode)
 
+        case 300..<400:
+            Log.sdk.error("The server redirects (\(response.statusCode)), and redirects are refused. Check the host.")
+            return .retryLater(after: retryAfter)
+
         default:
+            Log.sdk.notice("The server failed with status \(response.statusCode).")
             return .retryLater(after: retryAfter)
         }
     }
@@ -75,6 +82,7 @@ struct Transport: Sendable {
     /// A 200 that is not the server's JSON came from something in the way, such as a sign-in page: nothing was stored.
     private func outcome(in body: Data, count: Int) -> TransportResult {
         guard let response = try? JSONDecoder().decode(BatchResponse.self, from: body) else {
+            Log.sdk.error("The answer did not come from Umami. Check the host and whether something asks for sign-in.")
             return .retryLater(after: nil)
         }
 
