@@ -1,0 +1,38 @@
+[
+  {
+    "type": "event",
+    "payload": {
+      "website": "8f0c2c1e-3f0a-4c55-9b7e-0a4f2f6d1c11",
+      "hostname": "com.example.shop",
+      "language": "pt-BR",
+      "screen": "402x874",
+      "url": "/checkout",
+      "title": "Checkout",
+      "tag": "1.2",
+      "ip": "192.0.2.1",
+      "timestamp": 1798459200,
+      "id": "5a3b1f3e-7d0c-4a57-8a6b-2f3f6c1d9e10",
+      "browser": "Shop",
+      "os": "iOS 26.1",
+      "device": "mobile"
+    }
+  },
+  {
+    "type": "event",
+    "payload": {
+      "website": "8f0c2c1e-3f0a-4c55-9b7e-0a4f2f6d1c11",
+      "hostname": "com.example.shop",
+      "language": "pt-BR",
+      "screen": "402x874",
+      "name": "purchase",
+      "data": { "plan": "pro", "items": 3, "discount": 0.5, "is_first": true },
+      "tag": "1.2",
+      "ip": "192.0.2.1",
+      "timestamp": 1798459205,
+      "id": "5a3b1f3e-7d0c-4a57-8a6b-2f3f6c1d9e10",
+      "browser": "Shop",
+      "os": "iOS 26.1",
+      "device": "mobile"
+    }
+  }
+]
