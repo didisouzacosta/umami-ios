@@ -24,6 +24,11 @@ struct EventQueue: Sendable {
 
     // MARK: - Methods
 
+    /// Puts what was saved before the events already here.
+    mutating func restore(_ saved: [QueuedEvent]) {
+        events = (saved + events).suffix(capacity)
+    }
+
     /// Drops the oldest event when the queue is full.
     mutating func append(_ payload: CollectionPayload) {
         events.append(QueuedEvent(payload: payload))

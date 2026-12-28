@@ -11,4 +11,13 @@ struct BatchOutcome: Equatable, Sendable {
 
     /// The server answered 200 but stored nothing, which is what its bot filter does.
     var wasIgnored = false
+
+    // MARK: - Methods
+
+    /// Whether the server stored at least one event of a batch of `count`. When it stored none, what failed says
+    /// nothing
+    /// about the events: its database may be down, and it still answers 200, with a 500 for each event.
+    func storedSome(of count: Int) -> Bool {
+        !wasIgnored && refused.count + failed.count < count
+    }
 }

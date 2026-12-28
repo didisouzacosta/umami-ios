@@ -14,8 +14,7 @@ struct FileEventQueueStore: EventQueueStore {
     // MARK: - Type Methods
 
     /// Application Support is private to the app on iOS and inside a sandbox. A Mac app without a sandbox shares it
-    /// with
-    /// every other app, so there each app gets its own folder.
+    /// with every other app, so there each app gets its own folder.
     static func defaultDirectory(bundleIdentifier: String?) -> URL {
         let manager = FileManager.default
         let base = manager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
@@ -34,15 +33,19 @@ struct FileEventQueueStore: EventQueueStore {
 
     // MARK: - EventQueueStore
 
-    func load() -> [QueuedEvent] {
-        guard let data = try? Data(contentsOf: file) else {
+    func load() throws -> [QueuedEvent] {
+        let data: Data
+
+        do {
+            data = try Data(contentsOf: file)
+        } catch CocoaError.fileReadNoSuchFile {
             return []
         }
 
         do {
             return try JSONDecoder().decode([QueuedEvent].self, from: data)
         } catch {
-            Log.sdk.warning("The saved queue could not be read and was ignored.")
+            Log.sdk.warning("The saved queue is damaged and was ignored.")
             return []
         }
     }

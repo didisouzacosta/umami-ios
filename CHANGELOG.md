@@ -10,7 +10,7 @@ e as versões seguem o [SemVer](https://semver.org/lang/pt-BR/). Até a 1.0, uma
 - `Umami.start`, `track`, `trackScreen`, `setEnabled`, `reset` e `flush`.
 - `UmamiTracking` e `UmamiTracker`, para o app injetar um dublê nos testes.
 - Fila no aparelho (100 eventos, 7 dias) com envio em lote por `/api/batch`, espera crescente e respeito ao
-  `Retry-After`.
+  `Retry-After`. Uma queda do servidor não apaga a fila.
 - Localização desligada por padrão, com `collectsLocation` para ligar.
 - Conferência dos limites do Umami antes de guardar o evento.
 - Manifesto de privacidade.

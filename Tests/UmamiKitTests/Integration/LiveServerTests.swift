@@ -2,11 +2,8 @@ import Foundation
 import Testing
 @testable import UmamiKit
 
-/// End to end against a real Umami server, through the real `URLSession`. Skipped unless both variables are set:
-///
-/// ```sh
-/// UMAMI_HOST="http://localhost:3000" UMAMI_WEBSITE_ID="<test site>" swift test --filter LiveServer
-/// ```
+/// End to end against a real Umami server, through the real `URLSession`. Skipped unless `UMAMI_HOST` and
+/// `UMAMI_WEBSITE_ID` are set; the README has the command.
 ///
 /// The server must run with its bot check on (without `DISABLE_BOT_CHECK`): passing it is half of what is tested.
 @Suite("Live server", .enabled(if: LiveServerEnvironment.isAvailable))

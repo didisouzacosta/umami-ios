@@ -72,7 +72,9 @@ struct PayloadBuilderTests {
         #expect(payload.browser == "Shop Beta")
     }
 
-    @Test("a hostname the server would refuse is left out", arguments: ["", "a b", "shop.com/x", "shop.com:80"])
+    @Test("a hostname the server would refuse is left out", arguments: [
+        "", "a b", "shop.com/x", "shop.com:80", "com.company.360", "com.company.360.", "com.foo.0x1", "256.1.1.1",
+    ])
     func invalidHostname(_ hostname: String) throws {
         var options = Options()
 
@@ -82,6 +84,21 @@ struct PayloadBuilderTests {
             .event(name: "open", data: [:], at: Samples.date, installationID: Samples.installationID)
 
         #expect(payload.hostname == nil)
+    }
+
+    @Test(
+        "a hostname with numbers that the server accepts is kept",
+        arguments: ["com.company.app360", "com.360.app", "com.foo.0xzz", "192.168.0.10"]
+    )
+    func hostnameWithNumbers(_ hostname: String) throws {
+        var options = Options()
+
+        options.hostname = hostname
+
+        let payload = try Samples.builder(options)
+            .event(name: "open", data: [:], at: Samples.date, installationID: Samples.installationID)
+
+        #expect(payload.hostname == hostname)
     }
 
     @Test("a tag the server would refuse is left out", arguments: ["", "=1+1", "-1", "@x"])

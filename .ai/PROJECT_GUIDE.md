@@ -43,9 +43,6 @@ aqui somente preferências ou exceções do projeto.
 
 ## Arquitetura
 
-Descreva os módulos, fronteiras de responsabilidade, composição de
-dependências, navegação, persistência e integrações externas.
-
 - Entrada e composição: `Umami` chama `UmamiHub.live()`, que monta rede, disco e contexto do aparelho.
 - Domínio: `Model/` (formato do Umami), `Validation/` (limites do servidor) e `Delivery/` (quando enviar).
 - Features: `UmamiClient` coleta, guarda e envia; `CommandLoop` trata as chamadas, antes e depois do `start`.
@@ -58,7 +55,8 @@ dependências, navegação, persistência e integrações externas.
 - Fonte de verdade de cada estado: o ator `UmamiClient` é o único dono da fila, do id e da espera entre envios.
 - Isolamento de atores e tarefas: a API pública é síncrona e põe comandos num `AsyncStream`, tratados em ordem por uma tarefa. Só `DeviceContextProvider` e o tempo de segundo plano usam o `MainActor`.
 - Cancelamento e invalidação de resultados obsoletos: desligar cancela o envio; depois de cada resposta, uma tarefa cancelada não toca mais na fila. `Work.id` impede que uma tarefa antiga limpe a nova.
-- Limites de memória e trabalho pendente: fila de 100 eventos (até 1000), 7 dias, 5 tentativas por evento que o servidor não gravou, 50 eventos por lote, um envio por vez.
+- Fila ilegível no início (antes do primeiro desbloqueio): `needsRestore` impede gravar por cima; a leitura é refeita a cada evento e a cada envio.
+- Limites de memória e trabalho pendente: fila de 100 eventos (até 1000), 7 dias, 5 tentativas por evento que o servidor não gravou enquanto gravava outros do mesmo lote, 50 eventos por lote, um envio por vez.
 - Permissões, rede, arquivos e outros efeitos: rede só para o endereço do `start`; um arquivo em Application Support; uma chave em `UserDefaults`. Nenhuma permissão.
 
 ## Regras de implementação
@@ -112,6 +110,7 @@ validação em dispositivo físico e de serviços externos.
 - Simulator: iPhone. Os testes não rodam no Mac (regra do dono, 2026-12-28).
 - Dispositivo físico: fica com o dono.
 - Serviços live: um Umami com um site só para testes; nunca o site da loja.
+- Validações concluídas (0.1.0, 2026-12-28): suíte completa no simulador de iPhone, checagem para extensões nos SDKs de iOS e macOS, lint.
 - Validações ainda não executadas: envio contra um Umami de verdade; uso num app em iPhone físico.
 
 ## Entrega

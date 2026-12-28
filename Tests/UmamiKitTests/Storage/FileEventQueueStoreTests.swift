@@ -21,14 +21,16 @@ struct FileEventQueueStoreTests {
 
             try store.save(events)
 
-            #expect(store.load() == events)
+            #expect(try store.load() == events)
         }
     }
 
     @Test("nothing saved is an empty queue")
     func missing() async throws {
         try await withTemporaryDirectory { directory in
-            #expect(FileEventQueueStore(directory: directory).load().isEmpty)
+            let events = try FileEventQueueStore(directory: directory).load()
+
+            #expect(events.isEmpty)
         }
     }
 
@@ -58,11 +60,25 @@ struct FileEventQueueStoreTests {
 
             try Data("{not json".utf8).write(to: store.file)
 
-            #expect(store.load().isEmpty)
+            #expect(try store.load().isEmpty)
 
             try store.save([QueuedEvent(payload: Samples.payload())])
 
-            #expect(store.load().count == 1)
+            #expect(try store.load().count == 1)
+        }
+    }
+
+    @Test("a file that is there but cannot be read is an error, not an empty queue")
+    func unreadable() async throws {
+        try await withTemporaryDirectory { directory in
+            let store = FileEventQueueStore(directory: directory)
+
+            try store.save([QueuedEvent(payload: Samples.payload())])
+            try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: store.file.path)
+
+            #expect(throws: CocoaError.self) {
+                try store.load()
+            }
         }
     }
 

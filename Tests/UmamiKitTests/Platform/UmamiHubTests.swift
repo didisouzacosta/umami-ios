@@ -44,7 +44,7 @@ struct UmamiHubTests {
             hub.send(.track("second", data: [:], date: Samples.date))
             await barrier(hub)
 
-            #expect(stage.queueStore.load().count == 2)
+            #expect(try stage.queueStore.load().count == 2)
 
             await http.open()
             await waiting.value
@@ -107,7 +107,7 @@ struct UmamiHubTests {
             hub.send(.setEnabled(false))
             await barrier(hub)
 
-            #expect(stage.queueStore.load().isEmpty)
+            #expect(try stage.queueStore.load().isEmpty)
             #expect(stage.ids.load() == nil)
 
             try start(hub)

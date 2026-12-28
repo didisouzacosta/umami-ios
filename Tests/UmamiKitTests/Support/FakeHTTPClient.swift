@@ -62,5 +62,16 @@ actor FakeHTTPClient: HTTPClient {
         // MARK: - Type Properties
 
         static let accepted = Reply.status(200, body: #"{"errors":0,"details":[],"cache":"token"}"#)
+
+        // MARK: - Type Methods
+
+        /// A 200 in which the events at these positions got these statuses, and the others were stored.
+        static func details(_ statuses: [Int: Int]) -> Reply {
+            let details = statuses
+                .map { #"{"index":\#($0.key),"response":{"error":{"status":\#($0.value)}}}"# }
+                .joined(separator: ",")
+
+            return .status(200, body: #"{"details":[\#(details)],"cache":"token"}"#)
+        }
     }
 }

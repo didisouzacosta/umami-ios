@@ -79,17 +79,23 @@ struct DeliveryStateTests {
         #expect(unavailable.nextAttempt == start.addingTimeInterval(5))
     }
 
-    @Test("the network coming back lifts the backoff but not the rate limit")
+    @Test("the network coming back lifts the backoff but not a wait the server asked for")
     func connectivityRestored() {
         var network = DeliveryState()
         var rateLimited = DeliveryState()
+        var unavailable = DeliveryState()
 
         network.record(.retryLater(after: nil), at: start)
         rateLimited.record(.rateLimited(retryAfter: 600), at: start)
         network.connectivityRestored()
         rateLimited.connectivityRestored()
 
+        unavailable.record(.retryLater(after: 600), at: start)
+        unavailable.connectivityRestored()
+
         #expect(network.canSend(at: start))
         #expect(!rateLimited.canSend(at: start))
+        #expect(!unavailable.canSend(at: start.addingTimeInterval(599)))
+        #expect(unavailable.canSend(at: start.addingTimeInterval(600)))
     }
 }

@@ -9,7 +9,7 @@ struct QueuedEvent: Codable, Hashable, Identifiable, Sendable {
 
     let payload: CollectionPayload
 
-    /// How many times the server answered that it could not store this event.
+    /// How many times the server stored other events of the same batch but not this one.
     var attempts: Int
 
     // MARK: - Initializer

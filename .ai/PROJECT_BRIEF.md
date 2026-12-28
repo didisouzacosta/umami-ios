@@ -28,6 +28,8 @@
 - Sem rede, 429 ou 5xx: a fila espera no aparelho e o envio tenta de novo com espera crescente (30 s até 1 h) ou no
   prazo do `Retry-After`.
 - Recusado (4xx): o evento é descartado com aviso no log, porque repetir não adianta.
+- Não gravado (200 com erro 500 no evento): com o banco fora do ar, o Umami responde assim para todos, e a fila espera.
+  Só conta como tentativa quando outro evento do mesmo lote foi gravado; na quinta, o evento sai.
 
 ## Recursos e limites
 
@@ -36,6 +38,8 @@
 - Limites conhecidos:
   - fila de 100 eventos e 7 dias; passou disso, o mais antigo sai;
   - a entrega é "ao menos uma vez": se a resposta do servidor se perder, o lote é enviado de novo e pode duplicar;
+  - se o app registrar um evento depois de o iPhone reiniciar e antes do primeiro desbloqueio, o id guardado não pode
+    ser lido, e um id novo toma o lugar dele;
   - a hora do evento é a do relógio do aparelho, em segundos;
   - o Umami troca o código da sessão todo mês por padrão (`SALT_ROTATION`), então a retenção só vale dentro do mês.
 - Recursos planejados, mas ainda não conectados: nenhum. Funis e retenção são do painel do Umami. `identify`, replays,
@@ -48,7 +52,8 @@
 - Armazenamento local: a fila em `Application Support/UmamiKit/queue.json`, fora do backup; o id da instalação, um UUID
   aleatório, em `UserDefaults`.
 - Sincronização ou serviços externos: só o servidor Umami informado no `start`.
-- Regras de migração e recuperação: um arquivo de fila ilegível vira fila vazia.
+- Regras de migração e recuperação: um arquivo de fila danificado vira fila vazia. Um que ainda não pode ser lido é
+  mantido, e a leitura é refeita.
 
 ## Validação
 

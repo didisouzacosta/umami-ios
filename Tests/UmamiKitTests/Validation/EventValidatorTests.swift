@@ -113,7 +113,7 @@ struct EventValidatorTests {
         #expect(try EventValidator.path(path) == expected)
     }
 
-    @Test("a path that is a full address keeps only what comes after the site")
+    @Test("a path that is a full address becomes a path, so the server does not read it as another site")
     func fullAddress() throws {
         #expect(try EventValidator.path("https://example.com/a") == "/https://example.com/a")
     }

@@ -72,7 +72,7 @@ Todas as chamadas voltam na hora e nunca dão erro. Um problema aparece no log d
 |---|---|---|
 | `isEnabled` | `true` | Se coleta desde o início. Passe aqui a escolha que o app guardou. |
 | `collectsLocation` | `false` | Com `true`, o servidor grava país, estado e cidade pelo IP. |
-| `hostname` | bundle id | Aparece como host no Umami. |
+| `hostname` | bundle id | Aparece como host no Umami. Fica vazio se o Umami não aceitar o nome, como um que termina só em números (`com.empresa.360`). |
 | `tag` | versão do app | Aparece como tag no Umami. |
 | `appName` | nome do app | Aparece como navegador no Umami. |
 | `flushInterval` | 30 s | Quanto um evento espera por outros antes do envio. |
@@ -81,11 +81,11 @@ Todas as chamadas voltam na hora e nunca dão erro. Um problema aparece no log d
 
 ### Limites
 
-O Umami recusa o que passa destes limites, então o pacote confere antes:
+O pacote confere estes limites antes de guardar o evento. O que não cabe é descartado, com aviso no log:
 
-- **Nome do evento:** até 50 caracteres, sem começar com `=`, `+`, `-` ou `@`. Fora disso, o evento é descartado.
-- **Dados:** até 50 propriedades, com chave de até 100 caracteres. Textos são cortados em 500; números precisam ficar
-  abaixo de 10¹⁵.
+- **Nome do evento:** até 50 caracteres, sem começar com `=`, `+`, `-` ou `@`.
+- **Dados:** até 50 propriedades, com chave de até 100 caracteres (limites do pacote, não do Umami). Números precisam
+  ficar abaixo de 10¹⁵. Textos não descartam o evento: são cortados em 500 caracteres.
 - **Caminho da tela:** até 500 caracteres, sempre com uma `/` no começo.
 
 ### Nos testes do seu app
@@ -101,7 +101,7 @@ previews.
   endereço neutro `192.0.2.1`, reservado para documentação, e o servidor deixa de gravar a localização. O IP real
   ainda chega ao servidor, como em qualquer conexão, e pode aparecer nos registros de acesso dele.
 - **O que vai em cada evento:** nome ou tela, os dados que você passar, hora, versão do sistema, tipo de aparelho,
-  tamanho da tela, idioma, nome e versão do app.
+  tamanho da tela, idioma, nome, versão e bundle id do app, e o código aleatório da instalação.
 - **Desligar:** `Umami.setEnabled(false)` cancela o envio, apaga a fila e esquece o código da pessoa. Quem guarda a
   escolha é o app, que a passa em `isEnabled` na próxima abertura.
 - **Trocar de pessoa:** `Umami.reset()` faz os próximos eventos contarem como outra pessoa.
@@ -111,8 +111,8 @@ previews.
 
 | Item | O que fazer |
 |---|---|
-| Manifesto de privacidade | Nada: o do pacote entra sozinho. Ele declara interação com o produto, não ligada à identidade, sem rastreamento, para análise, e o uso de `UserDefaults` (`CA92.1`). |
-| Ficha de privacidade | Marque **Product Interaction**, finalidade **Analytics**, *não ligada ao usuário*. Com `collectsLocation`, marque também **Coarse Location**. |
+| Manifesto de privacidade | Nada: o do pacote entra sozinho. Ele declara interação com o produto e um identificador (o código da instalação), não ligados à identidade, sem rastreamento, para análise, e o uso de `UserDefaults` (`CA92.1`). |
+| Ficha de privacidade | Marque **Product Interaction** e **Device ID** (o código da instalação), finalidade **Analytics**, *não ligados ao usuário*. Com `collectsLocation`, marque também **Coarse Location**. |
 | App Tracking Transparency | Não se aplica. |
 | Permissões | Nenhuma. Num app de Mac com sandbox, ligue `com.apple.security.network.client`. |
 
@@ -121,8 +121,14 @@ previews.
 - **Quando envia:** a cada 30 s se houver eventos, com 20 eventos na fila, ao abrir o app, ao ir para o segundo plano
   ou voltar dele, e quando a rede volta. No Mac, também ao fechar o app, por até 2 s.
 - **Sem rede ou com o servidor fora do ar:** espera 30 s, depois 60 s e assim por diante, até 1 hora. Se o servidor
-  pedir um prazo (`Retry-After`), o pacote respeita.
+  pedir um prazo (`Retry-After`), o pacote respeita, mesmo que a rede caia e volte.
 - **Limites:** 100 eventos e 7 dias. Passou disso, o mais antigo sai.
+- **O que é descartado antes disso:** o que o servidor recusa (resposta 4xx, inclusive o bloqueio de um firewall, menos
+  408, 425 e 429) e o evento que ele não consegue gravar em 5 envios nos quais gravou outros. Se ele não grava nenhum, a
+  fila só espera.
+- **iPhone reiniciado e ainda bloqueado:** a fila guardada não pode ser lida, então o pacote espera o desbloqueio para
+  juntar tudo. Só afeta apps que o sistema abre em segundo plano. Se um evento novo for registrado nesse intervalo, a
+  pessoa pode contar como nova.
 - **Repetição rara:** se a resposta do servidor se perder no caminho, o lote é enviado de novo e pode contar em dobro.
 
 ## O que saber sobre o Umami

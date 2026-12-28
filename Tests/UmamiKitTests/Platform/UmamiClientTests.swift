@@ -25,7 +25,7 @@ struct UmamiClientTests {
             await client.flush()
 
             #expect(await http.requests.count == 1)
-            #expect(stage.queueStore.load().isEmpty)
+            #expect(try stage.queueStore.load().isEmpty)
         }
     }
 
@@ -43,7 +43,7 @@ struct UmamiClientTests {
             await http.open()
             await client.flush()
 
-            #expect(stage.queueStore.load().isEmpty)
+            #expect(try stage.queueStore.load().isEmpty)
         }
     }
 
@@ -71,7 +71,7 @@ struct UmamiClientTests {
 
             #expect(names == (1...60).map { "event \($0)" })
             #expect(await http.requests.count == offlineRequests + 2)
-            #expect(stage.queueStore.load().isEmpty)
+            #expect(try stage.queueStore.load().isEmpty)
         }
     }
 
@@ -90,14 +90,14 @@ struct UmamiClientTests {
             await http.waitForRequests(1)
             await stage.track("second", on: client)
 
-            #expect(stage.queueStore.load().map(\.payload.name) == ["first", "second"])
+            #expect(try stage.queueStore.load().map(\.payload.name) == ["first", "second"])
 
             await http.open()
             await sending.value
             await client.flush()
 
             #expect(await http.requests.count == 2)
-            #expect(stage.queueStore.load().isEmpty)
+            #expect(try stage.queueStore.load().isEmpty)
         }
     }
 

@@ -32,8 +32,7 @@ struct Transport: Sendable {
     // MARK: - Methods
 
     /// Network failures become `.retryLater` and are never thrown; what is thrown is cancellation or a batch that
-    /// cannot
-    /// be encoded.
+    /// cannot be encoded.
     func send(_ payloads: [CollectionPayload]) async throws -> TransportResult {
         let request = try requests.request(for: payloads)
         let response: HTTPResponse

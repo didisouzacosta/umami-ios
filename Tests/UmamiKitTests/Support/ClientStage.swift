@@ -55,6 +55,14 @@ struct ClientStage {
         )
     }
 
+    /// Without it, reading the file fails as it does before the first unlock of the iPhone.
+    func setQueueReadable(_ isReadable: Bool) throws {
+        try FileManager.default.setAttributes(
+            [.posixPermissions: isReadable ? 0o600 : 0],
+            ofItemAtPath: queueStore.file.path
+        )
+    }
+
     func track(_ names: String..., on client: UmamiClient) async {
         for name in names {
             await client.track(name, data: [:], at: clock.now())

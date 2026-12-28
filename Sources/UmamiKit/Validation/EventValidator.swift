@@ -102,7 +102,8 @@ enum EventValidator {
             !hostname.isEmpty,
             hostname.utf16.count <= FieldLimit.hostname,
             let components = URLComponents(string: "https://\(hostname)"),
-            components.host == hostname
+            components.host == hostname,
+            !endsInNumber(hostname) || isIPv4(hostname)
         else {
             return nil
         }
@@ -111,6 +112,25 @@ enum EventValidator {
     }
 
     // MARK: - Private Methods
+
+    /// Whether the server reads the host as an IPv4 address, as the URL standard does when the last label is a number.
+    /// `com.company.360` is a valid bundle id, but not a valid address.
+    private static func endsInNumber(_ hostname: String) -> Bool {
+        let name = hostname.hasSuffix(".") ? hostname.dropLast() : hostname[...]
+        let label = name.split(separator: ".", omittingEmptySubsequences: false).last?.lowercased() ?? ""
+
+        if label.hasPrefix("0x") {
+            return label.dropFirst(2).allSatisfy { $0.isASCII && $0.isHexDigit }
+        }
+
+        return !label.isEmpty && label.allSatisfy { ("0"..."9").contains($0) }
+    }
+
+    private static func isIPv4(_ hostname: String) -> Bool {
+        let parts = hostname.split(separator: ".", omittingEmptySubsequences: false)
+
+        return parts.count == 4 && parts.allSatisfy { UInt8($0).map(String.init) == String($0) }
+    }
 
     private static func value(_ value: EventValue) throws -> EventValue {
         switch value {

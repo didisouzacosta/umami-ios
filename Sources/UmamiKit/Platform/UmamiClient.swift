@@ -39,6 +39,9 @@ actor UmamiClient {
 
     private var queue: EventQueue
 
+    /// Whether there is a saved queue that could not be read yet. Until it is, nothing is saved, to not erase it.
+    private var needsRestore: Bool
+
     /// Read, or created, with the first event. Not at the start: the system can open the app before the first unlock,
     /// when the saved id cannot be read yet, and a new one would replace it.
     private var installationID: String?
@@ -71,10 +74,17 @@ actor UmamiClient {
         transport = Transport(endpoint: configuration.endpoint, client: httpClient, now: now)
         isEnabled = options.isEnabled
 
-        if options.isEnabled, options.persistsQueue {
-            queue = EventQueue(queueStore.load(), capacity: configuration.queueCapacity)
+        queue = EventQueue(capacity: configuration.queueCapacity)
+        needsRestore = options.isEnabled && options.persistsQueue
+
+        if needsRestore {
+            do {
+                try queue.restore(queueStore.load())
+                needsRestore = false
+            } catch {
+                Log.sdk.notice("The saved queue cannot be read yet: \(error.localizedDescription, privacy: .public)")
+            }
         } else {
-            queue = EventQueue(capacity: configuration.queueCapacity)
             queueStore.removeAll()
         }
 
@@ -107,6 +117,7 @@ actor UmamiClient {
         sending = nil
         stopTimer()
         queue = EventQueue(capacity: configuration.queueCapacity)
+        needsRestore = false
         queueStore.removeAll()
         reset()
     }
@@ -130,6 +141,8 @@ actor UmamiClient {
         guard isEnabled, sending == nil else {
             return
         }
+
+        restoreIfNeeded()
 
         guard !queue.events.isEmpty, delivery.canSend(at: now()) else {
             scheduleFlush()
@@ -225,7 +238,11 @@ actor UmamiClient {
             let failedIDs = Set(failed.map(\.id))
 
             queue.remove(batch.filter { !failedIDs.contains($0.id) })
-            queue.recordFailure(of: failed)
+
+            if outcome.storedSome(of: batch.count) {
+                queue.recordFailure(of: failed)
+            }
+
             save()
             report(outcome)
 
@@ -244,6 +261,10 @@ actor UmamiClient {
     private func report(_ outcome: BatchOutcome) {
         if outcome.wasIgnored {
             Log.sdk.warning("The server answered but stored nothing. Its bot filter may have dropped the events.")
+        }
+
+        if !outcome.failed.isEmpty {
+            Log.sdk.notice("The server failed to store \(outcome.failed.count) event(s).")
         }
 
         if !outcome.refused.isEmpty {
@@ -296,8 +317,20 @@ actor UmamiClient {
         timer = nil
     }
 
+    /// Reads the saved queue if it could not be read before. While it still cannot, the new events wait in memory.
+    private func restoreIfNeeded() {
+        guard needsRestore, let saved = try? queueStore.load() else {
+            return
+        }
+
+        queue.restore(saved)
+        needsRestore = false
+    }
+
     private func save() {
-        guard configuration.options.persistsQueue else {
+        restoreIfNeeded()
+
+        guard configuration.options.persistsQueue, !needsRestore else {
             return
         }
 

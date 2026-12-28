@@ -90,7 +90,7 @@ struct UmamiClientPrivacyTests {
             await client.flush()
 
             #expect(await http.requests.isEmpty)
-            #expect(stage.queueStore.load().isEmpty)
+            #expect(try stage.queueStore.load().isEmpty)
             #expect(stage.ids.load() == nil)
         }
     }
@@ -113,9 +113,29 @@ struct UmamiClientPrivacyTests {
             await http.waitForCancellations(1)
             await stage.track("b", on: client)
 
-            #expect(stage.queueStore.load().isEmpty)
+            #expect(try stage.queueStore.load().isEmpty)
             #expect(stage.ids.load() == nil)
             #expect(await http.requests.count == 1)
+        }
+    }
+
+    @Test("turned off and on with a send in course, only what came after is sent")
+    func turnOnAgainWhileSending() async throws {
+        try await ClientStage.run { stage in
+            let http = GatedHTTPClient()
+            let client = try stage.launch(http)
+
+            await stage.track("before", on: client)
+            await client.triggerFlush()
+            await http.waitForRequests(1)
+            await client.setEnabled(false)
+            await client.setEnabled(true)
+            await stage.track("after", on: client)
+            await http.open()
+            await client.flush()
+
+            #expect(await http.requests.count == 2)
+            #expect(try stage.queueStore.load().isEmpty)
         }
     }
 
@@ -151,7 +171,7 @@ struct UmamiClientPrivacyTests {
             await client.setEnabled(true)
 
             #expect(stage.ids.load() == id)
-            #expect(stage.queueStore.load().count == 1)
+            #expect(try stage.queueStore.load().count == 1)
         }
     }
 }
